@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>My Health Profile</h2>
+<section class="split">
+    <article class="card">
+        <h3>Body Metrics</h3>
+        <form method="post">
+            <label>Height (cm)</label>
+            <input type="number" name="height_cm" min="50" max="250" step="0.1" value="{{ profile.height_cm or '' }}">
+            <label>Weight (kg)</label>
+            <input type="number" name="weight_kg" min="20" max="300" step="0.1" value="{{ profile.weight_kg or '' }}">
+            <label>Age</label>
+            <input type="number" name="age" min="10" max="100" value="{{ profile.age or '' }}">
+            <label>Gender</label>
+            <select name="gender">
+                <option value="">Select</option>
+                <option value="Male" {% if profile.gender == "Male" %}selected{% endif %}>Male</option>
+                <option value="Female" {% if profile.gender == "Female" %}selected{% endif %}>Female</option>
+                <option value="Other" {% if profile.gender == "Other" %}selected{% endif %}>Other</option>
+            </select>
+            <label>Activity Level</label>
+            <select name="activity_level">
+                <option value="">Select</option>
+                <option value="Sedentary" {% if profile.activity_level == "Sedentary" %}selected{% endif %}>Sedentary</option>
+                <option value="Lightly Active" {% if profile.activity_level == "Lightly Active" %}selected{% endif %}>Lightly Active</option>
+                <option value="Moderately Active" {% if profile.activity_level == "Moderately Active" %}selected{% endif %}>Moderately Active</option>
+                <option value="Very Active" {% if profile.activity_level == "Very Active" %}selected{% endif %}>Very Active</option>
+            </select>
+            <label>Health Level</label>
+            <select name="health_level">
+                <option value="">Select</option>
+                <option value="Beginner" {% if profile.health_level == "Beginner" %}selected{% endif %}>Beginner</option>
+                <option value="Intermediate" {% if profile.health_level == "Intermediate" %}selected{% endif %}>Intermediate</option>
+                <option value="Advanced" {% if profile.health_level == "Advanced" %}selected{% endif %}>Advanced</option>
+            </select>
+            <label>Medical Notes</label>
+            <input type="text" name="medical_notes" value="{{ profile.medical_notes or '' }}" placeholder="Optional">
+            <button type="submit">Save Profile</button>
+        </form>
+    </article>
+    <article class="card">
+        <h3>Health Insights</h3>
+        <p><strong>Name:</strong> {{ profile.u_name }}</p>
+        <p><strong>BMI:</strong> {{ bmi if bmi else '-' }}</p>
+        <p><strong>Current Goal:</strong> {{ profile.goal or '-' }}</p>
+        <p><strong>Activity:</strong> {{ profile.activity_level or '-' }}</p>
+        <p><strong>Health Level:</strong> {{ profile.health_level or '-' }}</p>
+        <p><strong>Medical Notes:</strong> {{ profile.medical_notes or '-' }}</p>
+        <p><a href="{{ url_for('dashboard') }}">Back to dashboard</a></p>
+    </article>
+</section>
+{% endblock %}

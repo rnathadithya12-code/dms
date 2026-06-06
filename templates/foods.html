@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Food Items</h2>
+<section class="split">
+    <article class="card">
+        <h3>Add Food Item</h3>
+        <form method="post">
+            <label>Name</label>
+            <input name="f_name" required>
+            <label>Calories</label>
+            <input type="number" name="calories" min="1" value="100" required>
+            <label>Protein (g)</label>
+            <input type="number" name="proteins" min="0" step="0.01" required>
+            <button type="submit">Add Food</button>
+        </form>
+    </article>
+    <article class="card">
+        <h3>Food List</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Calories</th>
+                    <th>Protein</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for food in foods %}
+                <tr>
+                    <td>{{ food.food_id }}</td>
+                    <td>{{ food.f_name }}</td>
+                    <td>{{ food.calories }}</td>
+                    <td>{{ food.proteins }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">No foods yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </article>
+</section>
+{% endblock %}

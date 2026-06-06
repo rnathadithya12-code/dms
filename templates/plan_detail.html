@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Meal Plan Detail</h2>
+<section class="card">
+    {% if plan %}
+    <p><strong>Name:</strong> {{ plan.p_name }}</p>
+    <p><strong>Goal:</strong> {{ plan.goal }}</p>
+    <p><strong>Target Calories:</strong> {{ plan.target_calories or '-' }}</p>
+    <p><strong>Target Protein:</strong> {{ plan.target_protein or '-' }}</p>
+    <p><strong>Notes:</strong> {{ plan.notes or '-' }}</p>
+
+    <h3>Foods in this Plan</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Protein</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for food in foods %}
+            <tr>
+                <td>{{ food.f_name }}</td>
+                <td>{{ food.proteins }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="2">No foods assigned to this plan.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Plan not found.</p>
+    {% endif %}
+</section>
+{% endblock %}

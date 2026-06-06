@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Meal Plans</h2>
+<section class="split">
+    <article class="card">
+        <h3>Create Plan</h3>
+        <form method="post">
+            <label>Plan Name</label>
+            <input name="p_name" required>
+            <label>Goal Template</label>
+            <select name="goal_id" required>
+                {% for goal in goals %}
+                <option value="{{ goal.goal_id }}">{{ goal.goal_name }}</option>
+                {% endfor %}
+            </select>
+            <label>Foods (Ctrl/Cmd + click to select multiple)</label>
+            <select name="food_ids" multiple size="8">
+                {% for food in foods %}
+                <option value="{{ food.food_id }}">{{ food.f_name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Create Meal Plan</button>
+        </form>
+    </article>
+    <article class="card">
+        <h3>Plan List</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Goal</th>
+                    <th>Target Calories</th>
+                    <th>Target Protein</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for plan in plans %}
+                <tr>
+                    <td><a href="{{ url_for('plan_detail', plan_id=plan.plan_id) }}">{{ plan.plan_id }}</a></td>
+                    <td>{{ plan.p_name }}</td>
+                    <td>{{ plan.goal }}</td>
+                    <td>{{ plan.target_calories or '-' }}</td>
+                    <td>{{ plan.target_protein or '-' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No plans yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </article>
+</section>
+{% endblock %}

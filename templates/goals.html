@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Predefined Goal Templates</h2>
+<section class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Goal</th>
+                <th>Target Calories</th>
+                <th>Target Protein (g)</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for goal in goals %}
+            <tr>
+                <td>{{ goal.goal_name }}</td>
+                <td>{{ goal.target_calories }}</td>
+                <td>{{ goal.target_protein }}</td>
+                <td>{{ goal.notes or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No goal templates found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

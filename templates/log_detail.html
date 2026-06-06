@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Daily Log Detail</h2>
+<section class="split">
+    <article class="card">
+        <h3>Log Summary</h3>
+        {% if log %}
+        <p><strong>User:</strong> {{ log.u_name }}</p>
+        <p><strong>Date:</strong> {{ log.log_date }}</p>
+        <p><strong>Goal:</strong> {{ log.goal_name or 'No plan assigned' }}</p>
+        <p><strong>Calories:</strong> {{ log.total_cal }} / {{ log.target_calories or '-' }}</p>
+        <p><strong>Protein:</strong> {{ protein_total }} / {{ log.target_protein or '-' }}</p>
+        {% else %}
+        <p>Log not found.</p>
+        {% endif %}
+    </article>
+
+    <article class="card">
+        <h3>Add Food</h3>
+        <form method="post">
+            <label>Select Food</label>
+            <select name="food_id" required>
+                {% for food in foods %}
+                <option value="{{ food.food_id }}">{{ food.f_name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Add to Log</button>
+        </form>
+
+        <h3>Foods in this Log</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Protein</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in selected_foods %}
+                <tr>
+                    <td>{{ row.f_name }}</td>
+                    <td>{{ row.proteins }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="2">No food added yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </article>
+</section>
+{% endblock %}

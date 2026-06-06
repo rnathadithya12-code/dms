@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Diet Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body class="theme-{{ theme_mode }}">
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">Nutrigo</div>
+            <nav class="side-nav">
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                {% if session.get('role') != 'admin' %}
+                <a href="{{ url_for('profile') }}">Profile</a>
+                <a href="{{ url_for('choose_plan') }}">Meal Plan</a>
+                <a href="{{ url_for('logs') }}">Food Diary</a>
+                <a href="{{ url_for('foods') }}">Food Library</a>
+                {% endif %}
+                {% if theme_mode == 'light' %}
+                <a href="{{ url_for('set_theme', mode='dark') }}">Dark Theme</a>
+                {% else %}
+                <a href="{{ url_for('set_theme', mode='light') }}">Light Theme</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </nav>
+        </aside>
+
+        <div class="content-wrap">
+            <header class="topbar">
+                <h1>Diet & Nutrition Dashboard</h1>
+            </header>
+            <main class="container">
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="flash-wrap">
+                            {% for message in messages %}
+                                <div class="flash">{{ message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

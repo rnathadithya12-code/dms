@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Today's Intake Tracker</h2>
+<section class="split">
+    <article class="card">
+        <h3>Add Food Eaten Today</h3>
+        <form method="post">
+            <label>Date</label>
+            <input type="text" value="{{ today }}" disabled>
+            <label>Food</label>
+            <select name="food_id" id="food_id" required>
+                {% for food in foods %}
+                <option value="{{ food.food_id }}">{{ food.f_name }}</option>
+                {% endfor %}
+                <option value="__other__">Other (type manually)</option>
+            </select>
+            <div id="custom-food-fields" style="display:none;">
+                <label>Custom Food Name</label>
+                <input type="text" name="custom_f_name" id="custom_f_name">
+                <label>Calories</label>
+                <input type="number" name="custom_calories" min="1" value="100" id="custom_calories">
+                <label>Protein (g)</label>
+                <input type="number" name="custom_proteins" min="0" step="0.01" value="0" id="custom_proteins">
+            </div>
+            <button type="submit">Add Food</button>
+        </form>
+        {% if over_cal %}
+        <div class="flash">Warning: You exceeded calorie target by {{ over_cal_amount }}.</div>
+        {% endif %}
+        {% if over_protein %}
+        <div class="flash">Warning: You exceeded protein target by {{ "%.2f"|format(over_protein_amount) }} g.</div>
+        {% endif %}
+    </article>
+    <article class="card">
+        <h3>Today Summary</h3>
+        <p><strong>Consumed Calories:</strong> {{ consumed_cal }}</p>
+        <p><strong>Target Calories:</strong> {{ target_cal }}</p>
+        <p><strong>Remaining Calories:</strong> {{ remaining_cal }}</p>
+        <p><strong>Consumed Protein:</strong> {{ "%.2f"|format(consumed_protein) }}</p>
+        <p><strong>Target Protein:</strong> {{ target_protein }}</p>
+        <p><strong>Remaining Protein:</strong> {{ "%.2f"|format(remaining_protein) }}</p>
+
+        <h3>Foods Added Today</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Food</th>
+                    <th>Calories</th>
+                    <th>Protein</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in selected_foods %}
+                <tr>
+                    <td>{{ row.f_name }}</td>
+                    <td>{{ row.calories }}</td>
+                    <td>{{ row.proteins }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3">No foods added today.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </article>
+</section>
+<script>
+    const foodSelect = document.getElementById("food_id");
+    const customFields = document.getElementById("custom-food-fields");
+    const customName = document.getElementById("custom_f_name");
+
+    function toggleCustomFoodFields() {
+        const show = foodSelect.value === "__other__";
+        customFields.style.display = show ? "block" : "none";
+        customName.required = show;
+    }
+
+    foodSelect.addEventListener("change", toggleCustomFoodFields);
+    toggleCustomFoodFields();
+</script>
+{% endblock %}

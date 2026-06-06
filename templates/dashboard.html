@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+{% block content %}
+{% if admin_mode %}
+<h2>Admin Dashboard</h2>
+<section class="grid">
+    <article class="stat"><h3>{{ user_count }}</h3><p>Total Users</p></article>
+    <article class="stat"><h3>{{ food_count }}</h3><p>Total Foods</p></article>
+    <article class="stat"><h3>{{ logs_today }}</h3><p>Logs Today</p></article>
+    <article class="stat"><h3>{{ session_user }}</h3><p>Logged In Admin</p></article>
+</section>
+<section class="card">
+    <p>Use a normal user account to test plan and tracking flow.</p>
+    <form method="post" action="{{ url_for('admin_cleanup') }}">
+        <button type="submit">Admin Cleanup (delete all log data)</button>
+    </form>
+</section>
+{% else %}
+<h2>Hello, {{ profile.u_name }}</h2>
+<section class="card hero-card">
+    <p><strong>User ID:</strong> {{ session_user }}</p>
+    <p><strong>Selected Goal:</strong> {{ profile.goal or 'Not selected yet' }}</p>
+    <p><strong>BMI:</strong> {{ bmi if bmi else 'Add height & weight in profile' }}</p>
+    <p><a href="{{ url_for('choose_plan') }}">Choose or change your plan</a> | <a href="{{ url_for('profile') }}">Update profile</a></p>
+</section>
+<section class="grid">
+    <article class="stat"><h3>{{ target_cal }}</h3><p>Target Calories</p></article>
+    <article class="stat"><h3>{{ consumed_cal }}</h3><p>Consumed Calories</p></article>
+    <article class="stat"><h3>{{ remaining_cal }}</h3><p>Remaining Calories</p></article>
+    <article class="stat"><h3>{{ "%.2f"|format(remaining_protein) }}</h3><p>Protein Left (g)</p></article>
+</section>
+
+<section class="card">
+    <h3>Daily Progress Rings</h3>
+    <div class="rings-wrap">
+        <div class="ring-card">
+            <div class="progress-ring" style="--value: {{ calorie_progress }}; --ring-color: #f59e0b;">
+                <span>{{ calorie_progress }}%</span>
+            </div>
+            <p>Calories Completion</p>
+        </div>
+        <div class="ring-card">
+            <div class="progress-ring" style="--value: {{ protein_progress }}; --ring-color: #10b981;">
+                <span>{{ protein_progress }}%</span>
+            </div>
+            <p>Protein Completion</p>
+        </div>
+    </div>
+</section>
+
+<section class="split">
+<article class="card">
+    <h3>Today ({{ today }})</h3>
+    <p><strong>Consumed Calories:</strong> {{ consumed_cal }}</p>
+    <p><strong>Consumed Protein:</strong> {{ "%.2f"|format(consumed_protein) }}</p>
+    <p><strong>Calories Remaining:</strong> {{ remaining_cal }}</p>
+    <p><strong>Protein Remaining:</strong> {{ "%.2f"|format(remaining_protein) }}</p>
+    {% if over_cal %}
+    <div class="flash">Warning: You exceeded calories by {{ over_cal_amount }}.</div>
+    {% endif %}
+    {% if over_protein %}
+    <div class="flash">Warning: You exceeded protein by {{ "%.2f"|format(over_protein_amount) }} g.</div>
+    {% endif %}
+    <p><a href="{{ url_for('logs') }}">Go to today's tracker</a></p>
+</article>
+<article class="card chart-card">
+    <h3>Weekly Calorie Trend</h3>
+    <canvas id="calorieTrendChart" height="130"></canvas>
+</article>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if not admin_mode %}
+<script>
+    const labels = {{ weekly_labels|tojson }};
+    const values = {{ weekly_values|tojson }};
+    const isDark = document.body.classList.contains("theme-dark");
+    const lineColor = isDark ? "#7dd3fc" : "#0ea5e9";
+    const fillColor = isDark ? "rgba(125, 211, 252, 0.18)" : "rgba(14, 165, 233, 0.16)";
+    const gridColor = isDark ? "rgba(170, 190, 220, 0.18)" : "rgba(60, 80, 120, 0.12)";
+    const textColor = isDark ? "#dce8ff" : "#22314e";
+    const fallbackLabels = labels.length ? labels : ["No Data"];
+    const fallbackValues = values.length ? values : [0];
+    new Chart(document.getElementById("calorieTrendChart"), {
+        type: "line",
+        data: {
+            labels: fallbackLabels,
+            datasets: [{
+                label: "Calories",
+                data: fallbackValues,
+                borderColor: lineColor,
+                backgroundColor: fillColor,
+                fill: true,
+                tension: 0.35,
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { labels: { color: textColor } }
+            },
+            scales: {
+                x: { ticks: { color: textColor }, grid: { color: gridColor } },
+                y: { ticks: { color: textColor }, grid: { color: gridColor }, beginAtZero: true }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

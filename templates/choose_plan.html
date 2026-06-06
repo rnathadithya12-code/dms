@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Choose Your Plan</h2>
+<section class="card">
+    <p><strong>Current goal:</strong> {{ profile.goal or 'Not selected' }}</p>
+    <form method="post">
+        <label>Select Plan</label>
+        <select name="plan_id" required>
+            {% for plan in plans %}
+            <option value="{{ plan.plan_id }}">
+                {{ plan.p_name }} - {{ plan.goal }} ({{ plan.target_calories or 0 }} cal, {{ plan.target_protein or 0 }} g protein)
+            </option>
+            {% endfor %}
+        </select>
+        <button type="submit">Save Plan</button>
+    </form>
+</section>
+{% endblock %}
